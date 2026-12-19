@@ -2,6 +2,7 @@
 
 import csv
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -22,6 +23,16 @@ EXAMPLES = HERE / "examples"
 BEFORE = EXAMPLES / "grants-before.csv"
 AFTER = EXAMPLES / "grants-after.csv"
 REVIEW = EXAMPLES / "deadline-review.csv"
+STARTER_FILES = (
+    ".gitignore",
+    "LICENSE",
+    "README.md",
+    "compare_grantpulse.py",
+    "test_compare_grantpulse.py",
+    "examples/deadline-review.csv",
+    "examples/grants-after.csv",
+    "examples/grants-before.csv",
+)
 
 
 def write_csv(path, rows, fields=("opportunity_id", "title", "close_date", "official_url")):
@@ -66,6 +77,63 @@ class GrantComparisonTests(unittest.TestCase):
         self.assertTrue(all(row["Verification note"] == "" for row in parsed))
         self.assertEqual(sum(row["Review"] == "Check" for row in parsed), 6)
         self.assertEqual(sum(row["Review"] == "No change" for row in parsed), 2)
+
+    def test_readme_quick_start_runs_verbatim_in_clean_export(self):
+        exported = self.work / "starter"
+        exported.mkdir()
+        exporter = HERE.parent / "scripts" / "export_grantpulse_starter.py"
+        result = subprocess.run(
+            [sys.executable, str(exporter), str(exported)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            tuple(
+                sorted(
+                    path.relative_to(exported).as_posix()
+                    for path in exported.rglob("*")
+                    if path.is_file()
+                )
+            ),
+            tuple(sorted(STARTER_FILES)),
+        )
+        readme = (exported / "README.md").read_text(encoding="utf-8")
+        blocks = re.findall(r"```sh\n(.*?)```", readme, flags=re.S)
+        quick_start = next(
+            block
+            for block in blocks
+            if "compare_grantpulse.py" in block and "--allow-example-links" in block
+        )
+        output_match = re.search(r"--output\s+(\S+)", quick_start)
+        self.assertIsNotNone(output_match)
+        relative_output = output_match.group(1)
+        self.assertEqual(relative_output, "examples/deadline-review-quickstart.csv")
+        self.assertNotIn(relative_output, STARTER_FILES)
+        first = subprocess.run(
+            ["sh", "-c", quick_start],
+            cwd=exported,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(first.returncode, 0, first.stderr)
+        generated = exported / relative_output
+        expected = (exported / "examples" / "deadline-review.csv").read_bytes()
+        self.assertEqual(generated.read_bytes(), expected)
+        self.assertIn("Wrote 8 review rows", first.stdout)
+        self.assertIn("Check: 6, No change: 2", first.stdout)
+        second = subprocess.run(
+            ["sh", "-c", quick_start],
+            cwd=exported,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(second.returncode, 2)
+        self.assertIn("File exists", second.stderr)
+        self.assertEqual(generated.read_bytes(), expected)
 
     def test_change_outcomes_and_shared_close_dates_stay_separate(self):
         rows = list(compare(BEFORE, AFTER, allow_example_links=True))

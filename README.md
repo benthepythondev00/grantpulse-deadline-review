@@ -12,9 +12,11 @@ Run the fictional example with Python 3.10 or later, standard library only:
 python3 compare_grantpulse.py \
   --previous examples/grants-before.csv \
   --current examples/grants-after.csv \
-  --output examples/deadline-review.csv \
+  --output examples/deadline-review-quickstart.csv \
   --allow-example-links
 ```
+
+This writes the review to a new file, `examples/deadline-review-quickstart.csv`, which matches the bundled expected output `examples/deadline-review.csv`. The script never overwrites an existing file, so rerunning this exact command exits with `File exists`. Pass a new `--output` filename for each run, or remove your generated copy first.
 
 Or run the offline tests:
 
