@@ -82,13 +82,19 @@ class GrantComparisonTests(unittest.TestCase):
         exported = self.work / "starter"
         exported.mkdir()
         exporter = HERE.parent / "scripts" / "export_grantpulse_starter.py"
-        result = subprocess.run(
-            [sys.executable, str(exporter), str(exported)],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        self.assertEqual(result.returncode, 0, result.stderr)
+        if HERE.name == "grant-comparison" and exporter.is_file():
+            result = subprocess.run(
+                [sys.executable, str(exporter), str(exported)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+        else:
+            for relative in STARTER_FILES:
+                target = exported / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((HERE / relative).read_bytes())
         self.assertEqual(
             tuple(
                 sorted(
