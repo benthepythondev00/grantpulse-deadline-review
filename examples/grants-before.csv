@@ -1,0 +1,8 @@
+opportunity_id,opportunity_number,title,agency_name,category_name,eligibility_tags,award_ceiling_usd,award_floor_usd,agency_historical_median_usd,open_date,close_date,official_url
+900101,DEMO-27-001,Regional clean water planning grant,Example Federal Agency,Environment,nonprofit-501c3;state-local-gov,250000,50000,180000,2026-12-01,2027-04-15,https://example.org/demo/900101
+900102,DEMO-27-002,Community arts education grant,Example Arts Foundation,Arts & Culture,nonprofit-501c3,75000,,50000,2026-12-05,2027-04-15,https://example.org/demo/900102
+900103,DEMO-27-003,Rural telehealth equipment grant,Example Health Agency,Health & Medical Research,healthcare;nonprofit-501c3,400000,100000,300000,2026-12-03,2027-04-15,https://example.org/demo/900103
+900104,DEMO-27-004,Workforce training partnership grant,Example Labor Agency,Education & Workforce,nonprofit-501c3;higher-ed,150000,25000,120000,2026-12-10,2027-05-02,https://example.org/demo/900104
+900105,DEMO-27-005,Library literacy program grant,Example Education Agency,Education & Workforce,nonprofit-501c3,60000,10000,45000,2026-12-08,2027-03-18,https://example.org/demo/900105
+900106,DEMO-27-006,Youth mentoring network grant,Example Youth Agency,Human Services,nonprofit-501c3,90000,15000,70000,2026-12-12,2027-06-01,https://example.org/demo/900106
+900108,DEMO-27-008,Museum accessibility grant,Example Arts Foundation,Arts & Culture,nonprofit-501c3,50000,5000,40000,2026-12-09,2027-05-20,https://example.org/demo/900108
